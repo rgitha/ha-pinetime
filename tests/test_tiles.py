@@ -1,13 +1,18 @@
 """How entities show as tiles, and which service a command calls."""
-from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from homeassistant.core import State as HaState
 from homeassistant.helpers import area_registry as ar
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.pinetime.aioinfinitime import protocol as p
-from custom_components.pinetime.coordinator import command_service, tile_layout, tile_state, watch_action_text
+from custom_components.pinetime.coordinator import (
+    command_service,
+    tile_layout,
+    tile_state,
+    watch_action_text,
+)
 
 
 async def test_light_tile(hass):

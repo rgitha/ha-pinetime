@@ -316,7 +316,7 @@ class InfiniTimeWatch:
         for cb in list(self._mode_callbacks):
             try:
                 cb(ha_control)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _LOGGER.exception("mode callback failed")
 
     def _set_status(self, status: protocol.Status) -> None:
@@ -325,7 +325,7 @@ class InfiniTimeWatch:
         for cb in list(self._status_callbacks):
             try:
                 cb(status)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _LOGGER.exception("status callback failed")
 
     def _set_exchange_ok(self, ok: bool) -> None:
@@ -335,7 +335,7 @@ class InfiniTimeWatch:
         for cb in list(self._exchange_callbacks):
             try:
                 cb(ok)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _LOGGER.exception("exchange callback failed")
 
     def _set_link(self, up: bool) -> None:
@@ -345,7 +345,7 @@ class InfiniTimeWatch:
         for cb in list(self._link_callbacks):
             try:
                 cb(up)
-            except Exception:  # noqa: BLE001
+            except Exception:
                 _LOGGER.exception("link callback failed")
 
     def _on_notify(self, _char: object, data: bytearray) -> None:
@@ -367,7 +367,7 @@ class InfiniTimeWatch:
             for cb in list(self._command_callbacks):
                 try:
                     cb(message, layout_id)
-                except Exception:  # noqa: BLE001
+                except Exception:
                     _LOGGER.exception("command callback failed")
         elif isinstance(message, protocol.AppState):
             self.app_open = message.app_open

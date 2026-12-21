@@ -8,17 +8,16 @@ InfiniTime version it is based on in its notes ("Based on InfiniTime 1.16.1+").
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
 import logging
 import re
+from dataclasses import dataclass
 
 import aiohttp
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .const import FIRMWARE_ASSET, FIRMWARE_HA, FIRMWARE_REPOS
 from .aioinfinitime.dfu import MAX_IMAGE
+from .const import FIRMWARE_ASSET, FIRMWARE_HA, FIRMWARE_REPOS
 
 _LOGGER = logging.getLogger(__name__)
 

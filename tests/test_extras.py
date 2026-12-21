@@ -3,16 +3,16 @@ battery guard, the clock, notifications, find my watch, weather and the
 firmware choice."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import os
 import struct
+from datetime import datetime, timedelta
 from unittest.mock import patch
 
+import pytest
 from homeassistant.core import ServiceResponse, SupportsResponse
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
-import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.pinetime import releases
@@ -437,5 +437,5 @@ def test_local_time_encoding():
 
 
 def test_current_time_round_trip():
-    now = datetime(2026, 12, 21, 3, 4, 5)
+    now = datetime(2026, 12, 21, 3, 4, 5)  # noqa: DTZ001 - the watch keeps local time
     assert protocol.decode_current_time(protocol.encode_current_time(now)) == now

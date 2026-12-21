@@ -40,12 +40,12 @@ each receipt), and every error names the step it stopped at.
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
 import io
 import json
 import logging
 import zipfile
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
 
 from bleak import BleakClient
 from bleak.exc import BleakError

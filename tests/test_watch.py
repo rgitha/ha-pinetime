@@ -1,12 +1,12 @@
 """The watch end to end: link on request, layout and States, commands and
 their results, pushes, reads, and the entities."""
+import pytest
 from homeassistant.components.bluetooth import BluetoothChange
 from homeassistant.helpers import entity_registry as er
-import pytest
 
 from custom_components.pinetime.aioinfinitime import protocol
-from custom_components.pinetime.const import DOMAIN, EVENT_COMMAND, EVENT_WATCH_ACTION
 from custom_components.pinetime.aioinfinitime.watch import NotConnected
+from custom_components.pinetime.const import DOMAIN, EVENT_COMMAND, EVENT_WATCH_ACTION
 
 from .conftest import ADDRESS, PAGES, FakeWatch, make_entry, service_info, settle, setup
 

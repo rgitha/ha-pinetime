@@ -6,7 +6,6 @@ from collections.abc import Mapping
 from typing import Any
 
 from bluetooth_data_tools import monotonic_time_coarse
-
 from homeassistant.components import bluetooth
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_ADDRESS, Platform
@@ -15,9 +14,15 @@ from homeassistant.exceptions import ConfigEntryNotReady
 from homeassistant.helpers import entity_registry as er
 from homeassistant.util import dt as dt_util
 
-from .const import CONF_FIRMWARE, CONF_HA_CONTROL, CONF_PERSISTENT, DOMAIN, HEARD_RECENTLY
-from .coordinator import InfiniTimeCoordinator
 from .aioinfinitime.watch import InfiniTimeWatch
+from .const import (
+    CONF_FIRMWARE,
+    CONF_HA_CONTROL,
+    CONF_PERSISTENT,
+    DOMAIN,
+    HEARD_RECENTLY,
+)
+from .coordinator import InfiniTimeCoordinator
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,

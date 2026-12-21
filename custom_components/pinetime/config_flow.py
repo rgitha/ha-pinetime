@@ -17,14 +17,13 @@ A watch is identified by its Bluetooth address.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
 import logging
 import re
+from dataclasses import dataclass
 from typing import Any
 
-from bleak.exc import BleakError
 import probatio as vol
-
+from bleak.exc import BleakError
 from homeassistant.components.bluetooth import (
     BluetoothServiceInfoBleak,
     async_discovered_service_info,
@@ -47,10 +46,10 @@ from homeassistant.helpers.selector import (
     EntitySelector,
     EntitySelectorConfig,
     FileSelector,
+    FileSelectorConfig,
     NumberSelector,
     NumberSelectorConfig,
     NumberSelectorMode,
-    FileSelectorConfig,
     ObjectSelector,
     ObjectSelectorConfig,
     SelectOptionDict,
@@ -61,21 +60,6 @@ from homeassistant.helpers.selector import (
 )
 
 from .aioinfinitime import protocol
-from .const import (
-    CONF_FIRMWARE,
-    CONF_HA_CONTROL,
-    CONF_PAGES,
-    CONF_PAGE_AREAS,
-    CONF_PAGE_ENTITIES,
-    CONF_PAGE_NAME,
-    CONF_PERSISTENT,
-    CONF_WEATHER_ENTITY,
-    DOMAIN,
-    FIRMWARE_HA,
-    FIRMWARE_NAMES,
-    FIRMWARE_STOCK,
-    TILE_DOMAINS,
-)
 from .aioinfinitime.dfu import (
     INSTALL_INTERVAL,
     INSTALL_INTERVAL_MAX,
@@ -85,8 +69,23 @@ from .aioinfinitime.dfu import (
     InvalidPackage,
     parse_package,
 )
-from .releases import MAX_DOWNLOAD, ReleaseError, async_latest_release
 from .aioinfinitime.watch import InfiniTimeWatch, UnsupportedWatch, WatchError
+from .const import (
+    CONF_FIRMWARE,
+    CONF_HA_CONTROL,
+    CONF_PAGE_AREAS,
+    CONF_PAGE_ENTITIES,
+    CONF_PAGE_NAME,
+    CONF_PAGES,
+    CONF_PERSISTENT,
+    CONF_WEATHER_ENTITY,
+    DOMAIN,
+    FIRMWARE_HA,
+    FIRMWARE_NAMES,
+    FIRMWARE_STOCK,
+    TILE_DOMAINS,
+)
+from .releases import MAX_DOWNLOAD, ReleaseError, async_latest_release
 
 _LOGGER = logging.getLogger(__name__)
 

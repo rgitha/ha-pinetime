@@ -28,13 +28,12 @@ the device page.
 from __future__ import annotations
 
 import asyncio
-from datetime import datetime, timedelta
 import logging
+from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
 from bleak.exc import BleakError
 from bluetooth_data_tools import monotonic_time_coarse
-
 from homeassistant.components import bluetooth, persistent_notification
 from homeassistant.components.bluetooth.active_update_coordinator import (
     ActiveBluetoothDataUpdateCoordinator,
@@ -52,8 +51,10 @@ from homeassistant.core import (
     Event,
     EventStateChangedData,
     HomeAssistant,
-    State as HaState,
     callback,
+)
+from homeassistant.core import (
+    State as HaState,
 )
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import area_registry as ar
@@ -68,27 +69,6 @@ from homeassistant.util.hass_dict import HassKey
 from homeassistant.util.unit_conversion import TemperatureConverter
 
 from .aioinfinitime import dfu, protocol
-from .const import (
-    CHECK_INTERVAL,
-    CONF_FIRMWARE,
-    CONF_HA_CONTROL,
-    CONF_PAGES,
-    CONF_PAGE_AREAS,
-    CONF_PAGE_ENTITIES,
-    CONF_PAGE_NAME,
-    CONF_WEATHER_ENTITY,
-    DOMAIN,
-    EVENT_COMMAND,
-    EVENT_WATCH_ACTION,
-    FAILED_READ_BACKOFF,
-    FIRMWARE_HA,
-    FIRMWARE_STOCK,
-    SERVICE_TIMEOUT,
-    STALE_AFTER,
-    STATUS_RETRY,
-    STATUS_RETRY_MAX,
-    WEATHER_RESEND,
-)
 from .aioinfinitime.protocol import (
     Action,
     Command,
@@ -102,7 +82,34 @@ from .aioinfinitime.protocol import (
     TileRange,
     TileState,
 )
-from .aioinfinitime.watch import InfiniTimeWatch, LowBattery, NotConnected, WatchBusy, WatchError
+from .aioinfinitime.watch import (
+    InfiniTimeWatch,
+    LowBattery,
+    NotConnected,
+    WatchBusy,
+    WatchError,
+)
+from .const import (
+    CHECK_INTERVAL,
+    CONF_FIRMWARE,
+    CONF_HA_CONTROL,
+    CONF_PAGE_AREAS,
+    CONF_PAGE_ENTITIES,
+    CONF_PAGE_NAME,
+    CONF_PAGES,
+    CONF_WEATHER_ENTITY,
+    DOMAIN,
+    EVENT_COMMAND,
+    EVENT_WATCH_ACTION,
+    FAILED_READ_BACKOFF,
+    FIRMWARE_HA,
+    FIRMWARE_STOCK,
+    SERVICE_TIMEOUT,
+    STALE_AFTER,
+    STATUS_RETRY,
+    STATUS_RETRY_MAX,
+    WEATHER_RESEND,
+)
 
 if TYPE_CHECKING:
     from . import InfiniTimeConfigEntry

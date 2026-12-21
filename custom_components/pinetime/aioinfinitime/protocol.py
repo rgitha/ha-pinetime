@@ -6,11 +6,11 @@ little-endian; text is UTF-8, cut at a character boundary to fit.
 """
 from __future__ import annotations
 
+import struct
+import zlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from enum import IntEnum, IntFlag
-import struct
-import zlib
 
 PROTOCOL_VERSION = 1
 
@@ -453,7 +453,7 @@ def decode_current_time(data: bytes) -> datetime | None:
         return None
     year, month, day, hour, minute, second = struct.unpack_from("<HBBBBB", data)
     try:
-        return datetime(year, month, day, hour, minute, second)
+        return datetime(year, month, day, hour, minute, second)  # noqa: DTZ001 - the watch keeps local time
     except ValueError:
         return None
 

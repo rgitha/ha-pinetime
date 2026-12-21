@@ -11,8 +11,8 @@ progress here too.
 """
 from __future__ import annotations
 
-from datetime import datetime, timedelta
 import logging
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.components.update import (
@@ -26,6 +26,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
 
 from . import InfiniTimeConfigEntry
+from .aioinfinitime.dfu import InvalidPackage, parse_package
 from .const import (
     CONF_FIRMWARE,
     DOMAIN,
@@ -35,7 +36,6 @@ from .const import (
     RELEASE_CHECK_INTERVAL,
 )
 from .coordinator import InfiniTimeCoordinator
-from .aioinfinitime.dfu import InvalidPackage, parse_package
 from .entity import InfiniTimeEntity
 from .releases import Release, ReleaseError, async_download, async_latest_release
 

@@ -1,13 +1,13 @@
 """Config and options flows: finding the watch, Stay connected, the pages."""
 import json
-from pathlib import Path
 import re
+from pathlib import Path
 from unittest.mock import patch
 
-from homeassistant import config_entries
-from homeassistant.data_entry_flow import FlowResultType
 import pytest
 import voluptuous as vol
+from homeassistant import config_entries
+from homeassistant.data_entry_flow import FlowResultType
 
 from custom_components.pinetime.aioinfinitime import protocol
 from custom_components.pinetime.const import DOMAIN
