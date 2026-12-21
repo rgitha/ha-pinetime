@@ -67,7 +67,7 @@ from homeassistant.util import dt as dt_util
 from homeassistant.util.hass_dict import HassKey
 from homeassistant.util.unit_conversion import TemperatureConverter
 
-from . import dfu, protocol
+from .aioinfinitime import dfu, protocol
 from .const import (
     CHECK_INTERVAL,
     CONF_FIRMWARE,
@@ -89,7 +89,7 @@ from .const import (
     STATUS_RETRY_MAX,
     WEATHER_RESEND,
 )
-from .protocol import (
+from .aioinfinitime.protocol import (
     Action,
     Command,
     Domain,
@@ -102,7 +102,7 @@ from .protocol import (
     TileRange,
     TileState,
 )
-from .watch import InfiniTimeWatch, LowBattery, NotConnected, WatchBusy, WatchError
+from .aioinfinitime.watch import InfiniTimeWatch, LowBattery, NotConnected, WatchBusy, WatchError
 
 if TYPE_CHECKING:
     from . import InfiniTimeConfigEntry

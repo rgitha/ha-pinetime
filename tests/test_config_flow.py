@@ -9,7 +9,7 @@ from homeassistant.data_entry_flow import FlowResultType
 import pytest
 import voluptuous as vol
 
-from custom_components.pinetime import protocol
+from custom_components.pinetime.aioinfinitime import protocol
 from custom_components.pinetime.const import DOMAIN
 
 from .conftest import ADDRESS, UNIQUE_ID, make_entry, service_info

@@ -15,7 +15,8 @@ from homeassistant.util import dt as dt_util
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pinetime import dfu, protocol, releases
+from custom_components.pinetime import releases
+from custom_components.pinetime.aioinfinitime import dfu, protocol
 from custom_components.pinetime.const import DOMAIN
 from custom_components.pinetime.releases import Release
 

@@ -18,7 +18,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .const import FIRMWARE_ASSET, FIRMWARE_HA, FIRMWARE_REPOS
-from .dfu import MAX_IMAGE
+from .aioinfinitime.dfu import MAX_IMAGE
 
 _LOGGER = logging.getLogger(__name__)
 

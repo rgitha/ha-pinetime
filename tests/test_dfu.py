@@ -3,7 +3,7 @@ import os
 
 import pytest
 
-from custom_components.pinetime import dfu
+from custom_components.pinetime.aioinfinitime import dfu
 
 from .conftest import FakeWatch, dfu_zip
 

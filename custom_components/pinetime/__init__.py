@@ -17,7 +17,7 @@ from homeassistant.util import dt as dt_util
 
 from .const import CONF_FIRMWARE, CONF_HA_CONTROL, CONF_PERSISTENT, DOMAIN, HEARD_RECENTLY
 from .coordinator import InfiniTimeCoordinator
-from .watch import InfiniTimeWatch
+from .aioinfinitime.watch import InfiniTimeWatch
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,

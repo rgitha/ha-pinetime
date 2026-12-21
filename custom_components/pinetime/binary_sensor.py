@@ -17,7 +17,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import InfiniTimeConfigEntry
 from .coordinator import InfiniTimeCoordinator
 from .entity import InfiniTimeEntity
-from .protocol import Status
+from .aioinfinitime.protocol import Status
 
 PARALLEL_UPDATES = 0
 

@@ -10,7 +10,7 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import InfiniTimeConfigEntry
 from .const import DOMAIN
 from .entity import InfiniTimeEntity
-from .watch import WatchError
+from .aioinfinitime.watch import WatchError
 
 PARALLEL_UPDATES = 0
 

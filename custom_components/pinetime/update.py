@@ -35,7 +35,7 @@ from .const import (
     RELEASE_CHECK_INTERVAL,
 )
 from .coordinator import InfiniTimeCoordinator
-from .dfu import InvalidPackage, parse_package
+from .aioinfinitime.dfu import InvalidPackage, parse_package
 from .entity import InfiniTimeEntity
 from .releases import Release, ReleaseError, async_download, async_latest_release
 

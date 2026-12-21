@@ -14,8 +14,8 @@ from homeassistant.setup import async_setup_component
 from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.pinetime import dfu, protocol
-from custom_components.pinetime import watch as watchmod
+from custom_components.pinetime.aioinfinitime import dfu, protocol
+from custom_components.pinetime.aioinfinitime import watch as watchmod
 from custom_components.pinetime.const import DOMAIN
 
 ADDRESS = "C7:2A:00:00:00:01"

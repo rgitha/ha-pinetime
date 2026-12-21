@@ -60,7 +60,7 @@ from homeassistant.helpers.selector import (
     TextSelector,
 )
 
-from . import protocol
+from .aioinfinitime import protocol
 from .const import (
     CONF_FIRMWARE,
     CONF_HA_CONTROL,
@@ -76,7 +76,7 @@ from .const import (
     FIRMWARE_STOCK,
     TILE_DOMAINS,
 )
-from .dfu import (
+from .aioinfinitime.dfu import (
     INSTALL_INTERVAL,
     INSTALL_INTERVAL_MAX,
     INSTALL_INTERVAL_MIN,
@@ -86,7 +86,7 @@ from .dfu import (
     parse_package,
 )
 from .releases import MAX_DOWNLOAD, ReleaseError, async_latest_release
-from .watch import InfiniTimeWatch, UnsupportedWatch, WatchError
+from .aioinfinitime.watch import InfiniTimeWatch, UnsupportedWatch, WatchError
 
 _LOGGER = logging.getLogger(__name__)
 

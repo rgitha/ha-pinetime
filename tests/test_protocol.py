@@ -1,7 +1,7 @@
 """Message encoding and decoding, and the layout hash."""
 import struct
 
-from custom_components.pinetime import protocol as p
+from custom_components.pinetime.aioinfinitime import protocol as p
 
 
 def _layout(name="Home"):

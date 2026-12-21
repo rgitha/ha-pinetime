@@ -10,7 +10,8 @@ from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers import device_registry as dr
 import pytest
 
-from custom_components.pinetime import dfu, releases, watch as watchmod
+from custom_components.pinetime import releases
+from custom_components.pinetime.aioinfinitime import dfu, watch as watchmod
 from custom_components.pinetime.const import DOMAIN
 from custom_components.pinetime.releases import Release
 

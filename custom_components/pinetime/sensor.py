@@ -20,8 +20,8 @@ from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 from . import InfiniTimeConfigEntry
 from .coordinator import InfiniTimeCoordinator
 from .entity import InfiniTimeEntity
-from .protocol import NOTIFICATION_MODES
-from .watch import InfiniTimeWatch, Sensors
+from .aioinfinitime.protocol import NOTIFICATION_MODES
+from .aioinfinitime.watch import InfiniTimeWatch, Sensors
 
 PARALLEL_UPDATES = 0
 
