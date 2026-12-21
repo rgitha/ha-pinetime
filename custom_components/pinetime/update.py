@@ -75,6 +75,7 @@ class FirmwareUpdate(InfiniTimeEntity, UpdateEntity):
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()
         self.async_on_remove(self.coordinator.async_add_firmware_source_listener(self._on_source_changed))
+        self.async_on_remove(self.coordinator.async_add_release_listener(self._on_release_found))
         self.async_on_remove(
             async_track_time_interval(
                 self.hass, self._async_check_release, timedelta(seconds=RELEASE_CHECK_INTERVAL)
@@ -93,6 +94,19 @@ class FirmwareUpdate(InfiniTimeEntity, UpdateEntity):
         self.coordinator.config_entry.async_create_background_task(
             self.hass, self._async_check_release(), f"{DOMAIN} release check"
         )
+
+    @callback
+    def _on_release_found(self, source: str, release: Release | None) -> None:
+        """The Watch firmware dialog looked up the latest release: shown here
+        too, so the two agree."""
+        if source != self._source:
+            return
+        self._release = release
+        self.async_write_ha_state()
+
+    async def async_update(self) -> None:
+        """The Update entity action: look for a new release now."""
+        await self._async_check_release()
 
     async def _async_check_release(self, _now: datetime | None = None) -> None:
         source = self._source

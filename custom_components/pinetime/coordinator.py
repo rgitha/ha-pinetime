@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+from collections.abc import Callable
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Any
 
@@ -110,6 +111,7 @@ from .const import (
     STATUS_RETRY_MAX,
     WEATHER_RESEND,
 )
+from .releases import Release
 
 if TYPE_CHECKING:
     from . import InfiniTimeConfigEntry
@@ -356,6 +358,7 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
         # The options this load was set up with: saving others reloads it.
         self.loaded_options = dict(entry.options)
         self._firmware_source_callbacks: list[CALLBACK_TYPE] = []
+        self._release_callbacks: list[Callable[[str, Release | None], None]] = []
         self._unsubs: list[CALLBACK_TYPE] = []
         self._stopped = False
         self._failed_reads = 0
@@ -490,6 +493,20 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
     def async_firmware_source_changed(self) -> None:
         for cb in list(self._firmware_source_callbacks):
             cb()
+
+    @callback
+    def async_add_release_listener(
+        self, cb: Callable[[str, Release | None], None]
+    ) -> CALLBACK_TYPE:
+        """Call cb with a source's latest release when it is looked up
+        elsewhere (the Watch firmware dialog)."""
+        self._release_callbacks.append(cb)
+        return lambda: self._release_callbacks.remove(cb)
+
+    @callback
+    def async_release_found(self, source: str, release: Release | None) -> None:
+        for cb in list(self._release_callbacks):
+            cb(source, release)
 
     # ------------------------------------------------------ watch reports
     @callback

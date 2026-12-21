@@ -56,5 +56,6 @@ FIRMWARE_ASSET = r"pinetime-mcuboot-app-dfu-.*\.zip"
 # Weather: sent again when it changes, and at least this often (seconds), as
 # the watch drops weather older than a day and forgets it when it restarts.
 WEATHER_RESEND = 3600
-# How often to look for a new release (seconds).
-RELEASE_CHECK_INTERVAL = 6 * 3600
+# How often to look for a new release (seconds): two look-ups each time, well
+# inside GitHub's 60 an hour for clients without a login.
+RELEASE_CHECK_INTERVAL = 3600

@@ -155,3 +155,35 @@ async def test_removal_offers_the_watch_again(hass, booleans, bluetooth, adverts
     with patch("homeassistant.components.bluetooth.async_rediscover_address") as rediscover:
         await hass.config_entries.async_remove(entry.entry_id)
     rediscover.assert_called_once_with(hass, "C7:2A:00:00:00:01")
+
+
+async def test_opening_watch_firmware_updates_the_entity(hass, booleans, bluetooth, adverts, client, releases):
+    entry = await setup(hass, adverts)
+    await entry.runtime_data.async_user_read()
+    await settle(hass)
+    assert hass.states.get(ENTITY).attributes["latest_version"] == "1.16.0"  # no release when it looked
+
+    def latest(_hass, source="infinitime_ha"):
+        return RELEASE if source == "infinitime_ha" else Release("1.16.1", "u", "a", source)
+
+    releases.side_effect = latest
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
+    hass.config_entries.options.async_abort(result["flow_id"])
+    await hass.async_block_till_done()
+    state = hass.states.get(ENTITY)
+    assert state.attributes["latest_version"] == "1.16.1"  # the chosen source's release, not stock's
+    assert state.attributes["release_url"] == RELEASE.url
+
+
+async def test_update_entity_action_looks_again(hass, booleans, bluetooth, adverts, client, releases):
+    from homeassistant.setup import async_setup_component
+
+    assert await async_setup_component(hass, "homeassistant", {})
+    entry = await setup(hass, adverts)
+    await entry.runtime_data.async_user_read()
+    await settle(hass)
+    releases.return_value = RELEASE
+    await hass.services.async_call("homeassistant", "update_entity", {"entity_id": ENTITY}, blocking=True)
+    assert hass.states.get(ENTITY).attributes["latest_version"] == "1.16.1"
+

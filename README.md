@@ -200,8 +200,9 @@ stores its pages in flash, so they show straight after a reboot.
 - **Buttons**: a change of a button's entity is sent to the watch within a few seconds, once it is
   heard. With Stay connected it shows at once.
 - **Weather**: sent when the weather entity changes, and every hour.
-- **Releases**: the latest firmware release is looked up every 6 hours, and when Get updates from
-  changes.
+- **Releases**: the latest firmware release is looked up every hour, when Get updates from changes
+  and each time Configure > Watch firmware opens. The Update entity action
+  (`homeassistant.update_entity`) on the Firmware entity looks it up straight away.
 - **Not heard**: when Home Assistant stops hearing the watch, its entities are unavailable until it
   is heard again, and it is read then.
 
@@ -216,7 +217,7 @@ it off again when the new firmware starts.
   offers: **InfiniTime HA** (the latest release of rgitha/InfiniTime, shown like "InfiniTime HA
   (1.16.2 based on InfiniTime 1.16.1+)") or **Stock InfiniTime** (the latest release of
   InfiniTimeOrg/InfiniTime, without HA Control). A release needs a `pinetime-mcuboot-app-dfu-*.zip` file; drafts and
-  pre-releases are left out. Home Assistant looks for a new release every 6 hours. While there is
+  pre-releases are left out. Home Assistant looks for a new release every hour and when Watch firmware opens. While there is
   no release, the entity reads Up to date. Switching between the two kinds is offered whatever the
   version numbers; the same kind is offered only when newer. Changing it takes effect at once,
   without reloading the integration. When a link finds that the watch runs the other kind (after

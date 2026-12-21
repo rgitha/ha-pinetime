@@ -458,6 +458,9 @@ class InfiniTimeOptionsFlow(OptionsFlow):
             except ReleaseError as err:
                 _LOGGER.debug("%s", err)
                 release = None
+            else:
+                if self.config_entry.state is ConfigEntryState.LOADED:
+                    self.config_entry.runtime_data.async_release_found(source, release)
             if release is not None:
                 based = f" based on InfiniTime {release.base}" if release.base else ""
                 label = f"{label} ({release.version}{based})"
