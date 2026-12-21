@@ -152,8 +152,7 @@ receipt. The install then starts again from the beginning with a window smaller 
 the first one (4, 3, 2 for large pieces; 8, 6, 4 for small ones), up to 3 tries. The install dialog and the log say which
 try it is. If the third try fails too, the install ends with an error and the watch remains on its
 current firmware. A receipt that arrives twice on the way is skipped. When a transfer ends, finished
-or not, Home Assistant ends its subscription to the watch's update replies, so a proxy keeps none
-behind.
+or not, Home Assistant ends its subscription to the watch's update replies.
 
 Below 20% battery an install is refused unless the watch reports that it is on its charger
 (InfiniTime HA 1.16.0.6 and later; plain InfiniTime doesn't report it, so it needs 20%).
