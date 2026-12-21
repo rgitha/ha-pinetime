@@ -13,6 +13,17 @@ Needs Home Assistant 2026.9 or later. The buttons need InfiniTime HA
 set up in a basic mode (readings, clock, notifications, weather and firmware updates), and
 InfiniTime HA can be installed on it from Home Assistant.
 
+## Supported watches
+
+| Watch and firmware | Mode | Tested |
+|---|---|---|
+| PineTime with InfiniTime HA ([rgitha/InfiniTime](https://github.com/rgitha/InfiniTime)) | Full: buttons, readings, status, clock, notifications, weather and firmware updates | Yes |
+| PineTime with stock InfiniTime 1.16 | Basic: readings, clock, notifications, weather and firmware updates | Yes |
+| PineTime with stock InfiniTime before 1.16 | Basic | No |
+
+Firmware updates need the MCUBoot bootloader that InfiniTime 1.x ships with. Other watches and
+other PineTime firmware (Wasp-OS, Mynewt) aren't supported.
+
 ## Features
 
 On the watch, HA Control shows up to 8 pages of 4 buttons (2x2, no scrolling). It opens on the
@@ -58,6 +69,70 @@ it: the current weather and up to 5 days of forecast, sent when it changes and e
 
 Every command from the watch fires the event `pinetime_command` with `device_id`,
 `entity_id`, `action`, `value` and `result` (`done`, `failed` or `unavailable`), for automations.
+
+## Use cases
+
+- Turn the lights, fan or heater on and off from the wrist, without a phone nearby.
+- Get the doorbell, the washing machine finishing or a door left open as a notification on the
+  watch.
+- Show the outdoor weather on the watch face.
+- Track the steps, battery and heart rate in Home Assistant's history and dashboards.
+- Run an automation when a button on the watch is pressed, with the `pinetime_command` event.
+- Make the watch vibrate when it can't be found.
+
+## Examples
+
+A notification on the watch when the doorbell rings:
+
+```yaml
+automation:
+  - alias: "Doorbell on the watch"
+    triggers:
+      - trigger: state
+        entity_id: binary_sensor.doorbell
+        to: "on"
+    actions:
+      - action: notify.send_message
+        target:
+          entity_id: notify.pinetime_watch_message
+        data:
+          title: Door
+          message: Someone is at the door
+```
+
+A reminder to charge the watch when its battery is low:
+
+```yaml
+automation:
+  - alias: "Charge the watch"
+    triggers:
+      - trigger: numeric_state
+        entity_id: sensor.pinetime_battery
+        below: 15
+    actions:
+      - action: notify.send_message
+        target:
+          entity_id: notify.pinetime_watch_message
+        data:
+          message: Battery low, put the watch on its charger
+```
+
+Something extra when a button on the watch turns on the porch light:
+
+```yaml
+automation:
+  - alias: "Porch light from the watch"
+    triggers:
+      - trigger: event
+        event_type: pinetime_command
+        event_data:
+          entity_id: light.porch
+          result: done
+    actions:
+      - action: light.turn_on
+        target:
+          entity_id: light.garden
+```
 
 ## Connection modes
 
@@ -112,6 +187,23 @@ menu (close Configure with the X when done):
 
 Saving sends the changes to the watch within a few seconds, once Home Assistant hears it; the watch
 stores its pages in flash, so they show straight after a reboot.
+
+## How data updates
+
+- **Reads**: while the watch is heard, Home Assistant reads it about once a minute: battery, heart
+  rate, steps, firmware version and, with InfiniTime HA, its status. Only one watch is read at a
+  time. A read that fails is tried again after 2 minutes, then 3, then every 5 minutes, and it is
+  back to once a minute as soon as one gets through.
+- **Status changes**: InfiniTime HA marks its advertisement when the battery level, charging, the
+  alarm or the notification mode changes, and Home Assistant reads it straight away. While linked
+  the watch sends these changes itself.
+- **Buttons**: a change of a button's entity is sent to the watch within a few seconds, once it is
+  heard. With Stay connected it shows at once.
+- **Weather**: sent when the weather entity changes, and every hour.
+- **Releases**: the latest firmware release is looked up every 6 hours, and when Get updates from
+  changes.
+- **Not heard**: when Home Assistant stops hearing the watch, its entities are unavailable until it
+  is heard again, and it is read then.
 
 ## Firmware updates
 
@@ -177,6 +269,32 @@ images in the watch's file system) aren't sent.
   normally agrees 256).
 - Pages keep entity IDs: if an entity's ID changes, its button shows unavailable until the page is
   edited again.
+
+## Troubleshooting
+
+- **The watch isn't discovered or shows Unreachable**: a watch connected to a phone doesn't
+  advertise, so Home Assistant can't hear it. Disconnect the phone (or turn off its Bluetooth).
+  Plain InfiniTime is found by its name, which needs active scanning on the adapter or proxy.
+- **"Firmware updates are turned off on the watch"**: turn on Settings > Over-the-air on the watch.
+- **An install fails with writes timed out on every try**: the Bluetooth proxy dropped pieces.
+  Restart the proxy and install again. A proxy that has been up for a long time can get into this
+  state.
+- **"The watch's battery is at …%"**: put the watch on its charger, or charge it to 20% or more.
+- **The watch went back to its old firmware**: the new firmware wasn't validated. After an install,
+  open Settings > Firmware on the watch and tap Validate.
+- **A button shows failed**: the entity's service failed or Home Assistant didn't answer within
+  5 s. The `pinetime_command` event and the log say which.
+- **A button shows unavailable after an entity was renamed**: edit the page in Configure > Buttons
+  and pick the entity again.
+
+For a report, add the diagnostics download (the device page's menu, Download diagnostics; the
+Bluetooth address is left out) and a debug log:
+
+```yaml
+logger:
+  logs:
+    custom_components.pinetime: debug
+```
 
 ## Removal
 

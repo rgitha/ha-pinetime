@@ -338,3 +338,105 @@ async def test_firmware_dialog_uses_the_device_page_version_and_the_watch_kind(h
     assert result["description_placeholders"]["current"] == "Stock InfiniTime 1.16.0"
     defaults = {str(k): k.default() for k in result["data_schema"].schema if callable(getattr(k, "default", None))}
     assert defaults["firmware"] == "infinitime"
+
+
+# --- what the dialogs do when things go wrong
+
+
+async def test_a_watch_no_longer_listed_shows_the_list_again(hass, client):
+    info = service_info()
+    with heard(info):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+        flow = hass.config_entries.flow._progress[result["flow_id"]]
+        result = await flow.async_step_user({"device": "c7:2a:00:00:00:09"})
+    assert result["step_id"] == "user"
+    assert result["errors"] == {}
+
+
+async def test_other_devices_are_not_listed(hass, client):
+    other = service_info(address="C7:2A:00:00:00:03", manufacturer_data={}, name="Something")
+    with heard(service_info(), other):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    assert options(result, "device") == [UNIQUE_ID, "other"]
+
+
+async def test_an_ignored_watch_heard_gets_a_note(hass, client):
+    from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+    MockConfigEntry(
+        domain=DOMAIN, unique_id=UNIQUE_ID, data={"address": ADDRESS},
+        source=config_entries.SOURCE_IGNORE,
+    ).add_to_hass(hass)
+    with heard(service_info()):
+        result = await hass.config_entries.flow.async_init(
+            DOMAIN, context={"source": config_entries.SOURCE_USER}
+        )
+    assert "ignored" in result["description_placeholders"]["ignored_note"]
+    assert fields(result) == ["address"]
+
+
+@pytest.mark.parametrize(
+    ("patches", "error"),
+    [
+        ({"info": None}, "not_found_bluetooth"),
+        ({"check": RuntimeError("bug")}, "unknown"),
+    ],
+)
+async def test_check_errors(hass, client, patches, error):
+    info = service_info()
+    result = await hass.config_entries.flow.async_init(
+        DOMAIN, context={"source": config_entries.SOURCE_BLUETOOTH}, data=info
+    )
+    check = patch(f"{CF}.InfiniTimeWatch.async_check", side_effect=patches.get("check"))
+    with last(patches.get("info", info)), check if "check" in patches else no_setup():
+        result = await submit(hass, result, {"persistent": False})
+    assert result["errors"] == {"base": error}
+
+
+def test_reading_an_upload(hass, tmp_path, monkeypatch):
+    from contextlib import contextmanager
+
+    from custom_components.pinetime import config_flow
+    from custom_components.pinetime.aioinfinitime import InvalidPackage
+
+    upload = tmp_path / "upload.zip"
+    upload.write_bytes(b"12345")
+
+    @contextmanager
+    def uploaded(_hass, _file_id):
+        yield upload
+
+    monkeypatch.setattr(config_flow, "process_uploaded_file", uploaded)
+    assert config_flow._read_upload(hass, "id") == b"12345"
+    monkeypatch.setattr(config_flow, "MAX_DOWNLOAD", 4)
+    with pytest.raises(InvalidPackage, match="too big"):
+        config_flow._read_upload(hass, "id")
+
+
+async def test_firmware_dialog_when_release_look_up_fails(hass, releases):
+    from custom_components.pinetime.releases import ReleaseError
+
+    releases.side_effect = ReleaseError("rate limited")
+    entry = make_entry(hass)
+    with no_setup():
+        result = await _open(hass, entry, "firmware")
+        hass.config_entries.options.async_abort(result["flow_id"])
+    schema = result["data_schema"].schema
+    key = next(k for k in schema if str(k) == "firmware")
+    labels = {o["value"]: o["label"] for o in schema[key].config["options"]}
+    assert labels == {"infinitime_ha": "InfiniTime HA", "infinitime": "Stock InfiniTime"}
+
+
+async def test_file_install_needs_the_watch_loaded(hass):
+    entry = make_entry(hass)
+    with no_setup():
+        result = await _open(hass, entry, "firmware")
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"firmware": "infinitime_ha", "file": "6b1f1f0e-2d4a-4c1e-9b8e-0f5c2a7d3e41"}
+        )
+    assert result["type"] is FlowResultType.ABORT
+    assert result["reason"] == "not_loaded"

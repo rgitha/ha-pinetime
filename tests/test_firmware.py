@@ -396,3 +396,13 @@ async def test_firmware_source_change_doesnt_reload(hass, booleans, bluetooth, a
     hass.config_entries.async_update_entry(entry, options={**entry.options, "persistent": True})
     await settle(hass)
     assert entry.runtime_data is not coordinator  # other settings still reload
+
+
+async def test_file_install_while_another_runs(hass, booleans, bluetooth, adverts, client):
+    entry = await setup(hass, adverts)
+    entry.runtime_data.firmware_progress = 40
+    result = await _file_install(hass, entry, dfu_zip(IMAGE))
+    assert result["errors"] == {"base": "installing"}
+    assert client.dfu.installed is None
+    entry.runtime_data.firmware_progress = None
+    hass.config_entries.options.async_abort(result["flow_id"])

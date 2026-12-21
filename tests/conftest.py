@@ -33,6 +33,7 @@ def auto_enable_custom_integrations(enable_custom_integrations):
 def fast_dfu(monkeypatch):
     """A short wait for the watch's answers."""
     monkeypatch.setattr(dfu, "STEP_TIMEOUT", 0.2)
+    monkeypatch.setattr(dfu._Transfer._response, "__defaults__", (0.2,))  # bound when defined
 
 
 @pytest.fixture(autouse=True)

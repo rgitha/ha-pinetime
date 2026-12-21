@@ -1,4 +1,5 @@
 """The DFU zip check and the transfer, against InfiniTime's DFU service."""
+import asyncio
 import os
 
 import pytest
@@ -176,3 +177,146 @@ async def test_failed_transfer_ends_the_subscription():
     with pytest.raises(dfu.PiecesLost):
         await _transfer(watch)
     assert watch.dfu.unsubscribed == 1
+
+
+def _zip_with_init(init: bytes) -> bytes:
+    import io
+    import json
+    import zipfile
+
+    manifest = {"manifest": {"application": {"bin_file": "app.bin", "dat_file": "app.dat"}}}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as archive:
+        archive.writestr("manifest.json", json.dumps(manifest))
+        archive.writestr("app.bin", IMAGE)
+        archive.writestr("app.dat", init)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("init", "reason"),
+    [
+        (bytes(10), "the init packet is 10 bytes"),
+        (bytes(8) + (3).to_bytes(2, "little") + bytes(4), "cut short"),  # 3 softdevices, room for 2
+    ],
+)
+def test_bad_init_packets(init, reason):
+    with pytest.raises(dfu.InvalidPackage, match=reason):
+        dfu.parse_package(_zip_with_init(init))
+
+
+def _failing_write(watch: FakeWatch, when, error):
+    real_write = watch.dfu.write
+
+    async def write(uuid, data, response):
+        if when(uuid, data):
+            if isinstance(error, float):
+                await asyncio.sleep(error)
+            else:
+                raise error
+        await real_write(uuid, data, response)
+
+    watch.dfu.write = write
+
+
+async def test_write_errors_name_what_failed(monkeypatch):
+    watch = FakeWatch()
+    _failing_write(watch, lambda uuid, data: data[:1] == b"\x01", dfu.BleakError("ATT error: unlikely"))
+    with pytest.raises(dfu.DfuError, match="could not be sent: ATT error: unlikely"):
+        await _transfer(watch)
+
+    monkeypatch.setattr(dfu, "WRITE_TIMEOUT", 0.01)
+    watch = FakeWatch()
+    _failing_write(watch, lambda uuid, data: data[:1] == b"\x01", 0.1)
+    with pytest.raises(dfu.DfuError, match="didn't acknowledge"):
+        await _transfer(watch)
+
+
+async def test_packet_write_failure():
+    watch = FakeWatch()
+    _failing_write(
+        watch, lambda uuid, data: uuid == dfu.PACKET_CHAR and watch.dfu.state == "data",
+        dfu.BleakError("disconnected"),
+    )
+    with pytest.raises(dfu.DfuError, match="could not be sent: disconnected"):
+        await _transfer(watch)
+
+
+async def test_unexpected_answers():
+    watch = FakeWatch()
+    real_packet = watch.dfu._packet
+
+    def wrong_start_answer(data):
+        if watch.dfu.state == "start":
+            watch.dfu.state = "init"
+            watch.dfu._send(0x10, 0x07, 0x01)  # an answer to another step
+            return
+        real_packet(data)
+
+    watch.dfu._packet = wrong_start_answer
+    with pytest.raises(dfu.DfuError, match="unexpected answer 100701"):
+        await _transfer(watch)
+
+    watch = FakeWatch()
+    real_packet2 = watch.dfu._packet
+
+    def wrong_receipt(data):
+        real_packet2(data)
+        if watch.dfu.state == "data" and watch.dfu.packets == 1:
+            watch.dfu._send(0x10, 0x03, 0x06)  # no receipt: something else
+
+    watch.dfu._packet = wrong_receipt
+    with pytest.raises(dfu.DfuError, match="during the image"):
+        await _transfer(watch)
+
+
+async def test_receipt_counting_fewer_bytes():
+    watch = FakeWatch()
+    real_send = watch.dfu._send
+
+    def short(*data, delay=0.0):
+        if data[0] == 0x11:
+            data = (0x11, (int.from_bytes(data[1], "little") - 20).to_bytes(4, "little"))
+        real_send(*data, delay=delay)
+
+    watch.dfu._send = short
+    with pytest.raises(dfu.PiecesLost, match="the watch has 140 bytes of the 160 sent"):
+        await _transfer(watch)
+
+
+async def test_image_end_never_confirmed():
+    watch = FakeWatch()
+    real_send = watch.dfu._send
+    watch.dfu._send = lambda *data, delay=0.0: None if data[:2] == (0x10, 0x03) else real_send(*data, delay=delay)
+    with pytest.raises(dfu.PiecesLost):
+        await _transfer(watch)
+
+
+async def test_subscription_not_taken_or_not_ended(monkeypatch, caplog):
+    monkeypatch.setattr(dfu, "WRITE_TIMEOUT", 0.01)
+    watch = FakeWatch()
+
+    async def slow(uuid, callback):
+        await asyncio.sleep(0.1)
+
+    watch.start_notify = slow
+    with pytest.raises(dfu.DfuError, match="didn't take the subscription"):
+        await _transfer(watch)
+
+    caplog.set_level("DEBUG")
+    watch = FakeWatch()
+
+    async def refuse(uuid):
+        raise dfu.BleakError("not subscribed")
+
+    watch.stop_notify = refuse
+    await _transfer(watch)
+    assert "couldn't end the subscription" in caplog.text
+
+
+async def test_no_unsubscribe_once_the_link_is_down():
+    watch = FakeWatch()
+    transfer = dfu._Transfer(watch, dfu.parse_package(dfu_zip(IMAGE)), lambda s, t: None, None, None)
+    watch.is_connected = False
+    await transfer._unsubscribe()
+    assert watch.dfu.unsubscribed == 0
