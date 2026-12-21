@@ -1,0 +1,29 @@
+{
+  "domain": "pinetime",
+  "name": "PineTime",
+  "bluetooth": [
+    {
+      "manufacturer_id": 65535,
+      "manufacturer_data_start": [72],
+      "connectable": true
+    },
+    {
+      "local_name": "InfiniTime",
+      "connectable": true
+    }
+  ],
+  "codeowners": [
+    "@rgitha"
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters",
+    "file_upload"
+  ],
+  "documentation": "https://github.com/rgitha/ha-pinetime",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/rgitha/ha-pinetime/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

@@ -1,0 +1,220 @@
+{
+  "config": {
+    "flow_title": "{name}",
+    "step": {
+      "user": {
+        "title": "Select watch",
+        "description": "Set up watches that weren't discovered automatically: PineTime watches running InfiniTime or InfiniTime HA that Home Assistant hears over Bluetooth are listed.{ignored_note}",
+        "data": {
+          "device": "Watch",
+          "address": "Bluetooth address"
+        },
+        "data_description": {
+          "address": "Example C7:2A:00:00:00:01"
+        }
+      },
+      "settings": {
+        "title": "Bluetooth settings",
+        "description": "**{device}**\n\nHome Assistant will connect to the watch to set it up. Close the phone app first if it is connected to the watch.\n\nA watch with stock InfiniTime gets its readings, notifications, weather and firmware updates. Install InfiniTime HA from Watch settings to also get buttons for your Home Assistant entities.",
+        "data": {
+          "persistent": "Stay connected"
+        },
+        "data_description": {
+          "persistent": "Button presses and changes reach the watch straight away, but the watch stays connected all the time. That uses one of the Bluetooth proxy's connection slots, and your phone can't connect to the watch. When off, Home Assistant connects only when needed and disconnects when done."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Couldn't connect. Check that the phone isn't connected to the watch, move the watch's Bluetooth adapter or proxy closer and try again.",
+      "not_supported": "This watch's InfiniTime HA doesn't match this integration. Update the watch firmware or the integration.",
+      "unknown": "Unexpected error.",
+      "invalid_address": "Enter an address like C7:2A:00:00:00:01.",
+      "not_found": "No watch with this address is in range.",
+      "not_found_bluetooth": "The watch isn't in range of a Bluetooth adapter or proxy. Move an adapter or proxy closer and try again."
+    },
+    "abort": {
+      "already_configured": "This watch is already added.",
+      "already_in_progress": "This watch is already being added.",
+      "not_supported": "This device isn't a PineTime running InfiniTime."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Watch",
+        "menu_options": {
+          "buttons": "🎛 Buttons",
+          "weather": "🌤 Weather",
+          "connection": "🔗 Connection",
+          "firmware": "⌚ Watch firmware"
+        },
+        "menu_option_descriptions": {
+          "buttons": "Pages of entity buttons for the watch",
+          "weather": "Weather shown on the watch",
+          "connection": "Select persistent or on-demand connection",
+          "firmware": "Current version and updates"
+        }
+      },
+      "buttons": {
+        "title": "Buttons",
+        "description": "You can configure up to 8 button pages on the watch's HA Control app. Each page can hold 4 entity buttons.",
+        "data": {
+          "pages": "Buttons pages"
+        }
+      },
+      "weather": {
+        "title": "Weather",
+        "description": "The watch gets the changes within a few seconds of saving, once Home Assistant hears it.",
+        "data": {
+          "weather_entity": "Weather"
+        },
+        "data_description": {
+          "weather_entity": "Shown in the watch's weather app and weather watch faces: the current weather and up to 5 days of forecast. Sent when it changes, and every hour."
+        }
+      },
+      "connection": {
+        "title": "Connection",
+        "data": {
+          "persistent": "Stay connected"
+        },
+        "data_description": {
+          "persistent": "Button presses and changes reach the watch straight away, but the watch stays connected all the time. That uses one of the Bluetooth proxy's connection slots, and your phone can't connect to the watch. When off, Home Assistant connects only when needed and disconnects when done."
+        }
+      },
+      "firmware": {
+        "title": "Watch firmware",
+        "description": "Select the watch firmware. OTA updates are done based on this. Turn on Settings > Over-the-air on the watch to get OTA updates.\n\nInfiniTime HA is a fork of InfiniTime with additions for Home Assistant, such as more sensors, HA entity control buttons and faster OTA uploads from HA.\n\nCurrent watch firmware: {current}.",
+        "data": {
+          "firmware": "Get updates from",
+          "file": "Firmware file",
+          "receipt_every": "Receipt window",
+          "interval": "Connection interval"
+        }
+      },
+      "firmware_install": {
+        "title": "Installing firmware"
+      }
+    },
+    "error": {
+      "too_many_pages": "The watch shows up to 8 pages.",
+      "too_many_entities": "Each buttons page takes up to 4 entities.",
+      "page_empty": "Each page needs at least one entity.",
+      "page_name_missing": "Each page needs a name.",
+      "page_name_too_long": "A page name can be up to 18 letters (fewer with accents or symbols).",
+      "invalid_firmware": "This isn't a firmware zip the watch can take: {reason}.",
+      "installing": "A firmware install is already running on this watch."
+    },
+    "abort": {
+      "not_loaded": "The watch isn't set up right now. Try again once it is.",
+      "firmware_installed": "{name} was sent and the watch is restarting into it. After the restart, open Settings > Firmware on the watch and tap Validate. Without that, the watch returns to the previous firmware at its next restart.",
+      "firmware_failed": "{reason}"
+    },
+    "progress": {
+      "installing": "Sending {name} to the watch. Closing this dialog cancels the install, and the watch remains on its current firmware.",
+      "waiting": "Some writes to the watch timed out (try {try} of {tries}). Waiting 10s for the watch to clear, then trying again with smaller writes.",
+      "retrying": "Sending {name} to the watch, try {try} of {tries}, with smaller writes. Closing this dialog cancels the install, and the watch remains on its current firmware."
+    }
+  },
+  "selector": {
+    "pages": {
+      "fields": {
+        "name": {
+          "name": "Page name"
+        },
+        "show_areas": {
+          "name": "Display area names"
+        },
+        "entities": {
+          "name": "Entity buttons (up to 4)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "heart_rate": {
+        "name": "Heart rate"
+      },
+      "steps": {
+        "name": "Steps today"
+      },
+      "battery_voltage": {
+        "name": "Battery voltage"
+      },
+      "notification_mode": {
+        "name": "Notifications",
+        "state": {
+          "on": "On",
+          "off": "Off",
+          "sleep": "Sleep"
+        }
+      },
+      "next_alarm": {
+        "name": "Alarm - next"
+      }
+    },
+    "binary_sensor": {
+      "connection_status": {
+        "name": "Connection status",
+        "state": {
+          "on": "OK",
+          "off": "Unreachable"
+        }
+      },
+      "power_present": {
+        "name": "Charger"
+      },
+      "firmware_validated": {
+        "name": "Firmware validated"
+      },
+      "alarm_ringing": {
+        "name": "Alarm ringing"
+      }
+    },
+    "button": {
+      "find_watch": {
+        "name": "Find watch"
+      }
+    },
+    "notify": {
+      "watch_message": {
+        "name": "Watch message"
+      }
+    }
+  },
+  "exceptions": {
+    "not_found": {
+      "message": "The watch ({address}) isn't in range of a Bluetooth adapter or proxy."
+    },
+    "firmware_installing": {
+      "message": "A firmware install is already running on this watch."
+    },
+    "firmware_updates_off": {
+      "message": "Firmware updates are turned off on the watch. Turn on Settings > Over-the-air on the watch and try again."
+    },
+    "firmware_not_connected": {
+      "message": "Couldn't connect to the watch to install the firmware. Close the phone app if it is connected to the watch and try again."
+    },
+    "firmware_install_failed": {
+      "message": "The firmware wasn't installed: {reason}. The watch remains on its current firmware."
+    },
+    "firmware_version_unavailable": {
+      "message": "Firmware {version} isn't the latest release, so it can't be installed from here."
+    },
+    "firmware_download_failed": {
+      "message": "Couldn't download the firmware: {reason}."
+    },
+    "firmware_invalid": {
+      "message": "The release's firmware file can't be installed: {reason}."
+    },
+    "firmware_battery_low": {
+      "message": "The watch's battery is at {level}%. Put the watch on its charger, or charge it to 20% or more, and try again."
+    },
+    "not_reachable": {
+      "message": "Couldn't reach the watch: {reason}."
+    },
+    "firmware_writes_timed_out": {
+      "message": "The firmware wasn't installed: some writes timed out on all {tries} tries. The watch remains on its current firmware."
+    }
+  }
+}
