@@ -70,7 +70,7 @@ class FirmwareUpdate(InfiniTimeEntity, UpdateEntity):
     def _source(self) -> str:
         """The firmware chosen in Configure, read as it is now (a change
         takes effect without a reload)."""
-        return self.coordinator.config_entry.options.get(CONF_FIRMWARE, FIRMWARE_HA)
+        return str(self.coordinator.config_entry.options.get(CONF_FIRMWARE, FIRMWARE_HA))
 
     async def async_added_to_hass(self) -> None:
         await super().async_added_to_hass()

@@ -390,7 +390,7 @@ class InfiniTimeOptionsFlow(OptionsFlow):
         """The watch runs InfiniTime HA (as the last link found, or as set up)."""
         entry = self.config_entry
         if entry.state is ConfigEntryState.LOADED:
-            return entry.runtime_data.ha_control
+            return bool(entry.runtime_data.ha_control)
         return bool(entry.data.get(CONF_HA_CONTROL, True))
 
     async def _save(self, **changes: Any) -> ConfigFlowResult:

@@ -705,8 +705,11 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
             wait = min(STATUS_RETRY * self._status_failures, STATUS_RETRY_MAX)
             if monotonic_time_coarse() - self._status_failed_at < wait:
                 return
+        info = self._last_service_info
+        if info is None:
+            return
         _LOGGER.debug("%s: reading a status change not read yet", self.address)
-        self._on_advert(self._last_service_info)
+        self._on_advert(info)
 
     async def _async_link_wanted(self, status: int | None) -> None:
         """Link: the layout and States follow, and the watch's queued
@@ -965,15 +968,25 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
         except (HomeAssistantError, ValueError) as err:
             _LOGGER.debug("%s: no daily forecast from %s: %s", self.address, self.weather_entity, err)
             return []
-        days = ((response or {}).get(self.weather_entity) or {}).get("forecast") or []
-        return [
-            (
-                _celsius(day.get("templow"), unit),
-                _celsius(day.get("temperature"), unit),
-                day.get("condition"),
+        days: list[Any] = []
+        entity = response.get(self.weather_entity or "") if isinstance(response, dict) else None
+        if isinstance(entity, dict):
+            found = entity.get("forecast")
+            if isinstance(found, list):
+                days = found
+        forecast: list[tuple[float | None, float | None, str | None]] = []
+        for day in days[:5]:
+            if not isinstance(day, dict):
+                continue
+            condition = day.get("condition")
+            forecast.append(
+                (
+                    _celsius(day.get("templow"), unit),
+                    _celsius(day.get("temperature"), unit),
+                    condition if isinstance(condition, str) else None,
+                )
             )
-            for day in days[:5]
-        ]
+        return forecast
 
     def _weather_due(self, content: tuple[Any, ...] | None) -> bool:
         if content is None:

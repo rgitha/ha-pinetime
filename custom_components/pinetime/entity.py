@@ -11,7 +11,7 @@ from .const import DOMAIN
 from .coordinator import InfiniTimeCoordinator
 
 
-class InfiniTimeEntity(PassiveBluetoothCoordinatorEntity[InfiniTimeCoordinator]):  # type: ignore[type-var]
+class InfiniTimeEntity(PassiveBluetoothCoordinatorEntity[InfiniTimeCoordinator]):
     """An entity of one watch. Available while the watch is heard or linked;
     values not read yet show as unknown."""
 

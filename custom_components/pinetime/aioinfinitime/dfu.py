@@ -47,6 +47,7 @@ import json
 import logging
 import zipfile
 
+from bleak import BleakClient
 from bleak.exc import BleakError
 
 _LOGGER = logging.getLogger(__name__)
@@ -215,7 +216,7 @@ class _Transfer:
 
     def __init__(
         self,
-        client,
+        client: BleakClient,
         package: FirmwarePackage,
         progress: Progress,
         receipt_every: int | None,
@@ -370,7 +371,7 @@ class _Transfer:
 
 
 async def async_transfer(
-    client,
+    client: BleakClient,
     package: FirmwarePackage,
     progress: Progress,
     *,
