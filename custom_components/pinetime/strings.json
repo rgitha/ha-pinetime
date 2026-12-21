@@ -86,9 +86,7 @@
         "description": "Select the watch firmware. OTA updates are done based on this. Turn on Settings > Over-the-air on the watch to get OTA updates.\n\nInfiniTime HA is a fork of InfiniTime with additions for Home Assistant, such as more sensors, HA entity control buttons and faster OTA uploads from HA.\n\nCurrent watch firmware: {current}.",
         "data": {
           "firmware": "Get updates from",
-          "file": "Firmware file",
-          "receipt_every": "Receipt window",
-          "interval": "Connection interval"
+          "file": "Firmware file"
         }
       },
       "firmware_install": {

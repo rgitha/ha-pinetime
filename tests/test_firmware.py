@@ -102,38 +102,18 @@ async def _file_install(hass, entry, data: bytes, **settings):
         )
 
 
-def _defaults(result) -> dict:
-    """Each field's default or suggested value."""
-    values = {}
-    for key in result["data_schema"].schema:
-        if (key.description or {}).get("suggested_value") is not None:
-            values[str(key)] = key.description["suggested_value"]
-        elif callable(getattr(key, "default", None)) and key.default() is not None:
-            values[str(key)] = key.default()
-    return values
-
-
-async def test_file_install_with_its_own_window_and_interval(hass, booleans, bluetooth, adverts, client):
+async def test_file_install_uses_the_automatic_window_and_interval(hass, booleans, bluetooth, adverts, client):
     entry = await setup(hass, adverts)
-    result = await _file_install(hass, entry, dfu_zip(IMAGE), receipt_every=3, interval=14)
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
+    assert [str(k) for k in result["data_schema"].schema] == ["firmware", "file"]
+    hass.config_entries.options.async_abort(result["flow_id"])
+    result = await _file_install(hass, entry, dfu_zip(IMAGE))
     await settle(hass)
     await hass.config_entries.options.async_configure(result["flow_id"])
     assert client.dfu.installed == IMAGE
-    assert client.dfu.every == 3
-    assert client.conn_params == [(14, 14, 0, 400)]
-
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
-    assert _defaults(result) == {"firmware": "infinitime_ha", "receipt_every": 3, "interval": 14}  # offered again
-    hass.config_entries.options.async_abort(result["flow_id"])
-
-
-async def test_file_install_defaults(hass, booleans, bluetooth, adverts, client):
-    entry = await setup(hass, adverts)
-    result = await hass.config_entries.options.async_init(entry.entry_id)
-    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
-    assert _defaults(result) == {"firmware": "infinitime_ha", "interval": 13}  # the window is automatic
-    hass.config_entries.options.async_abort(result["flow_id"])
+    assert client.dfu.every == dfu.RECEIPT_EVERY  # 20-byte pieces: the watch reports no larger ones
+    assert client.conn_params == [(13, 13, 0, 400)]
 
 
 async def test_install_from_a_file(hass, booleans, bluetooth, adverts, client):
@@ -200,7 +180,7 @@ async def test_closing_the_dialog_cancels_the_install(hass, booleans, bluetooth,
 async def test_refused_interval_doesnt_stop_a_file_install(hass, booleans, bluetooth, adverts, client):
     client.refuse_params = True
     entry = await setup(hass, adverts)
-    result = await _file_install(hass, entry, dfu_zip(IMAGE), interval=24)
+    result = await _file_install(hass, entry, dfu_zip(IMAGE))
     await settle(hass)
     result = await hass.config_entries.options.async_configure(result["flow_id"])
     assert result["reason"] == "firmware_installed"

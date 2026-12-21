@@ -372,10 +372,6 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
         # ("sending", try) or ("waiting", try that lost pieces) while installing, else None
         self.install_stage: tuple[str, int] | None = None
         self._firmware_task: asyncio.Task[str | None] | None = None  # an install from a file
-        # The receipt window and interval last used for an install from a file,
-        # offered again in its dialog (test settings, not saved).
-        # (receipt window or None for automatic, interval)
-        self.transfer_settings: tuple[int | None, int] = (None, dfu.INSTALL_INTERVAL)
         self._sw_version: str | None = None  # the firmware version on the device page
         # HA Control or stock InfiniTime, as the last link found it; the
         # entities were set up for this.
@@ -831,13 +827,7 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
         await self._background_read()
 
     # ---------------------------------------------------------- firmware
-    async def async_install_firmware(
-        self,
-        package: dfu.FirmwarePackage,
-        *,
-        receipt_every: int | None = None,
-        interval: int = dfu.INSTALL_INTERVAL,
-    ) -> None:
+    async def async_install_firmware(self, package: dfu.FirmwarePackage) -> None:
         """Install a firmware package, with its progress in
         ``firmware_progress``. Raises HomeAssistantError when it fails."""
         if self.installing:
@@ -860,8 +850,6 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
             await self.watch.async_install_firmware(
                 package,
                 progress,
-                receipt_every=receipt_every,
-                interval=interval,
                 on_stage=stage,
             )
         except asyncio.CancelledError:
@@ -912,18 +900,14 @@ class InfiniTimeCoordinator(ActiveBluetoothDataUpdateCoordinator[None]):
         )
 
     @callback
-    def async_start_firmware_install(
-        self, package: dfu.FirmwarePackage, *, receipt_every: int | None, interval: int
-    ) -> asyncio.Task[str | None]:
+    def async_start_firmware_install(self, package: dfu.FirmwarePackage) -> asyncio.Task[str | None]:
         """Install a package in the background (an install from a file). The task
         ends with None, or the reason it failed, which also shows as a
         notification. Cancelling the task cancels the install."""
 
         async def install() -> str | None:
             try:
-                await self.async_install_firmware(
-                    package, receipt_every=receipt_every, interval=interval
-                )
+                await self.async_install_firmware(package)
             except HomeAssistantError as err:
                 persistent_notification.async_create(
                     self.hass,

@@ -222,8 +222,7 @@ it off again when the new firmware starts.
   without reloading the integration. When a link finds that the watch runs the other kind (after
   an install of either), Get updates from changes to match.
 - **From a file**: Configure > Watch firmware, then pick a `pinetime-mcuboot-app-dfu-*.zip` as the
-  firmware file, and optionally set the receipt window (empty is automatic) and the connection
-  interval for this install. The dialog shows the progress, any retry, and ends with the result or
+  firmware file. The dialog shows the progress, any retry, and ends with the result or
   the error. Closing the dialog cancels the install; the watch remains on its firmware, and the
   next install waits about 10 s for the watch to clear the unfinished one.
 
@@ -236,8 +235,7 @@ shows only in the proxy's log.
 The image goes in pieces as large as the link allows: the smaller of the watch's and Home
 Assistant's MTU, minus 3 bytes. A watch whose firmware doesn't report that it takes larger pieces
 (stock InfiniTime and this fork before 1.16.0.4) gets 20-byte pieces, and so does a link at 23. The
-watch sends a receipt every 4 large pieces or every 8 small ones, unless the file install sets
-another window. The debug log shows both MTUs and the piece size chosen.
+watch sends a receipt every 4 large pieces or every 8 small ones. The debug log shows both MTUs and the piece size chosen.
 
 A proxy can drop pieces when its queue for the watch is full, and the watch then never sends its
 receipt. The install then starts again from the beginning with a window smaller by a quarter of

@@ -47,9 +47,6 @@ from homeassistant.helpers.selector import (
     EntitySelectorConfig,
     FileSelector,
     FileSelectorConfig,
-    NumberSelector,
-    NumberSelectorConfig,
-    NumberSelectorMode,
     ObjectSelector,
     ObjectSelectorConfig,
     SelectOptionDict,
@@ -61,11 +58,7 @@ from homeassistant.helpers.selector import (
 
 from .aioinfinitime import protocol
 from .aioinfinitime.dfu import (
-    INSTALL_INTERVAL,
-    INSTALL_INTERVAL_MAX,
-    INSTALL_INTERVAL_MIN,
     INSTALL_TRIES,
-    RECEIPT_EVERY_MAX,
     InvalidPackage,
     parse_package,
 )
@@ -355,8 +348,6 @@ class InfiniTimeConfigFlow(ConfigFlow, domain=DOMAIN):
 
 
 CONF_FILE = "file"
-CONF_RECEIPT_EVERY = "receipt_every"
-CONF_INTERVAL = "interval"
 
 
 def _read_upload(hass: HomeAssistant, file_id: str) -> bytes:
@@ -477,7 +468,7 @@ class InfiniTimeOptionsFlow(OptionsFlow):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """What the watch runs, where the Firmware entity gets its updates,
-        and a file to install now (optional; the test settings go with it)."""
+        and a file to install now (optional)."""
         # The saved choice; before one is saved, what's on the watch.
         source = self.config_entry.options.get(
             CONF_FIRMWARE, FIRMWARE_HA if self._ha_control else FIRMWARE_STOCK
@@ -485,16 +476,10 @@ class InfiniTimeOptionsFlow(OptionsFlow):
         errors: dict[str, str] = {}
         reason = ""
         loaded = self.config_entry.state is ConfigEntryState.LOADED
-        receipt_every, interval = (
-            self.config_entry.runtime_data.transfer_settings if loaded else (None, INSTALL_INTERVAL)
-        )
         if user_input is not None:
             source = user_input[CONF_FIRMWARE]
             if not user_input.get(CONF_FILE):
                 return await self._save(**{CONF_FIRMWARE: source})
-            window = user_input.get(CONF_RECEIPT_EVERY)
-            receipt_every = int(window) if window is not None else None
-            interval = int(user_input.get(CONF_INTERVAL, interval))
             if not loaded:
                 return self.async_abort(reason="not_loaded")
             coordinator = self.config_entry.runtime_data
@@ -510,12 +495,9 @@ class InfiniTimeOptionsFlow(OptionsFlow):
                     errors[CONF_FILE] = "invalid_firmware"
                     reason = str(err)
                 else:
-                    coordinator.transfer_settings = (receipt_every, interval)
                     self._package_name = package.name
                     self._firmware_after = source
-                    self._install = coordinator.async_start_firmware_install(
-                        package, receipt_every=receipt_every, interval=interval
-                    )
+                    self._install = coordinator.async_start_firmware_install(package)
                     return await self.async_step_firmware_install()
         return self.async_show_form(
             step_id="firmware",
@@ -528,22 +510,6 @@ class InfiniTimeOptionsFlow(OptionsFlow):
                         )
                     ),
                     vol.Optional(CONF_FILE): FileSelector(FileSelectorConfig(accept=".zip")),
-                    vol.Optional(
-                        CONF_RECEIPT_EVERY,
-                        description=None if receipt_every is None else {"suggested_value": receipt_every},
-                    ): NumberSelector(
-                        NumberSelectorConfig(
-                            min=1, max=RECEIPT_EVERY_MAX, step=1, mode=NumberSelectorMode.BOX
-                        )
-                    ),
-                    vol.Required(CONF_INTERVAL, default=interval): NumberSelector(
-                        NumberSelectorConfig(
-                            min=INSTALL_INTERVAL_MIN,
-                            max=INSTALL_INTERVAL_MAX,
-                            step=1,
-                            mode=NumberSelectorMode.BOX,
-                        )
-                    ),
                 }
             ),
             description_placeholders={"current": self._on_the_watch(), "reason": reason},
