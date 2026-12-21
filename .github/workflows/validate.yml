@@ -1,0 +1,58 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+jobs:
+  hassfest:
+    name: Hassfest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: home-assistant/actions/hassfest@master
+
+  hacs:
+    name: HACS
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: integration
+
+  tests:
+    name: Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.14"
+      - run: pip install -r requirements_test.txt
+      - name: Install what Home Assistant installs for the integration's dependencies
+        run: |
+          python - > requirements_components.txt <<'EOF'
+          import json, pathlib, homeassistant
+          base = pathlib.Path(homeassistant.__file__).parent / "components"
+          own = json.load(open("custom_components/pinetime/manifest.json"))
+          todo, seen, reqs = list(own.get("dependencies", [])), set(), set(own.get("requirements", []))
+          while todo:
+              name = todo.pop()
+              if name not in seen:
+                  seen.add(name)
+                  manifest = json.load(open(base / name / "manifest.json"))
+                  reqs.update(manifest.get("requirements", []))
+                  todo += manifest.get("dependencies", [])
+          print("\n".join(sorted(reqs)))
+          EOF
+          cat requirements_components.txt
+          pip install -r requirements_components.txt
+      - run: pytest -q
+      - name: Strict typing
+        run: |
+          pip install mypy
+          mypy custom_components/pinetime
+
