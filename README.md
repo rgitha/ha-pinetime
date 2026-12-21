@@ -13,7 +13,7 @@ Needs Home Assistant 2026.9 or later. The buttons need InfiniTime HA
 set up in a basic mode (readings, clock, notifications, weather and firmware updates), and
 InfiniTime HA can be installed on it from Home Assistant.
 
-## What you get
+## Features
 
 On the watch, HA Control shows up to 8 pages of 4 buttons (2x2, no scrolling). It opens on the
 first page. Swipe left or right for the others.
