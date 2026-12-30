@@ -59,6 +59,7 @@ from homeassistant.helpers.selector import (
 from .aioinfinitime import protocol
 from .aioinfinitime.dfu import (
     INSTALL_TRIES,
+    FirmwarePackage,
     InvalidPackage,
     parse_package,
 )
@@ -350,11 +351,12 @@ class InfiniTimeConfigFlow(ConfigFlow, domain=DOMAIN):
 CONF_FILE = "file"
 
 
-def _read_upload(hass: HomeAssistant, file_id: str) -> bytes:
+def _read_package(hass: HomeAssistant, file_id: str) -> FirmwarePackage:
+    """The uploaded DFU zip, read and checked. Blocking: run it in an executor."""
     with process_uploaded_file(hass, file_id) as path:
         if path.stat().st_size > MAX_DOWNLOAD:
             raise InvalidPackage("the file is too big for a DFU zip")
-        return path.read_bytes()
+        return parse_package(path.read_bytes())
 
 
 class InfiniTimeOptionsFlow(OptionsFlow):
@@ -490,10 +492,9 @@ class InfiniTimeOptionsFlow(OptionsFlow):
                 errors["base"] = "installing"
             else:
                 try:
-                    data = await self.hass.async_add_executor_job(
-                        _read_upload, self.hass, user_input[CONF_FILE]
+                    package = await self.hass.async_add_executor_job(
+                        _read_package, self.hass, user_input[CONF_FILE]
                     )
-                    package = parse_package(data)
                 except InvalidPackage as err:
                     errors[CONF_FILE] = "invalid_firmware"
                     reason = str(err)

@@ -194,7 +194,8 @@ class FirmwareUpdate(InfiniTimeEntity, UpdateEntity):
                 translation_placeholders={"version": version or ""},
             )
         try:
-            package = parse_package(await async_download(self.hass, release))
+            data = await async_download(self.hass, release)
+            package = await self.hass.async_add_executor_job(parse_package, data)
         except ReleaseError as err:
             raise HomeAssistantError(
                 translation_domain=DOMAIN,

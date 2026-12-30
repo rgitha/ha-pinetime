@@ -2,6 +2,9 @@
 from the release or from an uploaded file."""
 import asyncio
 import os
+import tempfile
+from contextlib import contextmanager
+from pathlib import Path
 from unittest.mock import patch
 
 import pytest
@@ -96,10 +99,25 @@ async def _file_install(hass, entry, data: bytes, **settings):
     result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
     assert result["step_id"] == "firmware"
     settings.setdefault("firmware", entry.options.get("firmware", "infinitime_ha"))
-    with patch("custom_components.pinetime.config_flow._read_upload", return_value=data):
+    with uploaded(data):
         return await hass.config_entries.options.async_configure(
             result["flow_id"], {"file": FILE_ID, **settings}
         )
+
+
+@contextmanager
+def uploaded(data: bytes):
+    """The file upload holding ``data``, read the way the dialog reads it."""
+    with tempfile.TemporaryDirectory() as folder:
+        path = Path(folder) / "upload.zip"
+        path.write_bytes(data)
+
+        @contextmanager
+        def process(_hass, _file_id):
+            yield path
+
+        with patch("custom_components.pinetime.config_flow.process_uploaded_file", process):
+            yield
 
 
 async def test_file_install_uses_the_automatic_window_and_interval(hass, booleans, bluetooth, adverts, client):

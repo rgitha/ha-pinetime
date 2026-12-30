@@ -187,3 +187,53 @@ async def test_update_entity_action_looks_again(hass, booleans, bluetooth, adver
     await hass.services.async_call("homeassistant", "update_entity", {"entity_id": ENTITY}, blocking=True)
     assert hass.states.get(ENTITY).attributes["latest_version"] == "1.16.1"
 
+
+
+def _parse_off_the_loop(threads):
+    import threading
+
+    from custom_components.pinetime.aioinfinitime import parse_package
+
+    def parse(data):
+        threads.append(threading.current_thread() is threading.main_thread())
+        return parse_package(data)
+
+    return parse
+
+
+async def test_release_install_unpacks_off_the_event_loop(hass, booleans, bluetooth, adverts, client, releases):
+    import os
+
+    from .conftest import dfu_zip
+
+    await _with_release(hass, adverts, releases)
+    on_loop: list[bool] = []
+    with (
+        patch(f"{UPDATE}.async_download", return_value=dfu_zip(os.urandom(600))),
+        patch(f"{UPDATE}.parse_package", _parse_off_the_loop(on_loop)),
+    ):
+        await hass.services.async_call("update", "install", {"entity_id": ENTITY}, blocking=True)
+    assert on_loop == [False]
+    assert client.dfu.installed is not None
+
+
+async def test_file_install_unpacks_off_the_event_loop(hass, booleans, bluetooth, adverts, client):
+    import os
+
+    from .conftest import dfu_zip
+    from .test_firmware import uploaded
+
+    entry = await setup(hass, adverts)
+    on_loop: list[bool] = []
+    result = await hass.config_entries.options.async_init(entry.entry_id)
+    result = await hass.config_entries.options.async_configure(result["flow_id"], {"next_step_id": "firmware"})
+    with uploaded(dfu_zip(os.urandom(600))), patch(
+        "custom_components.pinetime.config_flow.parse_package", _parse_off_the_loop(on_loop)
+    ):
+        result = await hass.config_entries.options.async_configure(
+            result["flow_id"], {"firmware": "infinitime_ha", "file": "6b1f1f0e-2d4a-4c1e-9b8e-0f5c2a7d3e41"}
+        )
+    await settle(hass)
+    await hass.config_entries.options.async_configure(result["flow_id"])
+    assert on_loop == [False]
+    assert client.dfu.installed is not None

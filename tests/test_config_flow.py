@@ -403,18 +403,20 @@ def test_reading_an_upload(hass, tmp_path, monkeypatch):
     from custom_components.pinetime import config_flow
     from custom_components.pinetime.aioinfinitime import InvalidPackage
 
+    from .conftest import dfu_zip
+
     upload = tmp_path / "upload.zip"
-    upload.write_bytes(b"12345")
+    upload.write_bytes(dfu_zip(b"12345"))
 
     @contextmanager
     def uploaded(_hass, _file_id):
         yield upload
 
     monkeypatch.setattr(config_flow, "process_uploaded_file", uploaded)
-    assert config_flow._read_upload(hass, "id") == b"12345"
+    assert config_flow._read_package(hass, "id").image == b"12345"
     monkeypatch.setattr(config_flow, "MAX_DOWNLOAD", 4)
     with pytest.raises(InvalidPackage, match="too big"):
-        config_flow._read_upload(hass, "id")
+        config_flow._read_package(hass, "id")
 
 
 async def test_firmware_dialog_when_release_look_up_fails(hass, releases):

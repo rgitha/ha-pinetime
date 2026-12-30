@@ -75,7 +75,8 @@ INSTALL_INTERVAL_MIN = 6  # 7.5 ms, the Bluetooth minimum
 INSTALL_INTERVAL_MAX = 400  # 500 ms: stays well inside the supervision timeout
 INSTALL_LATENCY = 0
 INSTALL_SUPERVISION_TIMEOUT = 400  # units of 10 ms: 4 s
-MAX_IMAGE = 475136  # bytes: the watch's spare slot
+MAX_IMAGE = 475136  # bytes: the watch's spare slot (DfuService.h maxSize)
+MAX_MANIFEST = 16 * 1024  # bytes: InfiniTime's manifest.json is about 300
 START_TIMEOUT = 30.0  # the watch erases its spare slot before answering
 STEP_TIMEOUT = 8.0  # any other answer: under the watch's own 10 s
 VALIDATE_TIMEOUT = 30.0  # the watch reads the whole image back for its CRC
@@ -174,25 +175,37 @@ def crc16(data: bytes) -> int:
     return crc
 
 
+def _read_entry(archive: zipfile.ZipFile, name: str, limit: int, what: str) -> bytes:
+    """An entry of the zip, refused before it is unpacked when it says it is
+    larger than ``limit``. zipfile gives back no more than the size an entry
+    says it has, so an entry that lies about its size fails its CRC check."""
+    size = archive.getinfo(name).file_size
+    if size > limit:
+        raise InvalidPackage(f"the {what} is {size} bytes (up to {limit})")
+    return archive.read(name)
+
+
 def parse_package(data: bytes) -> FirmwarePackage:
     """The image and init packet of a DFU zip, checked: an application
-    image that fits the watch, with the CRC its init packet expects."""
+    image that fits the watch, with the CRC its init packet expects. Each
+    entry's size is checked before it is unpacked. Blocking (it unpacks and
+    checksums the image): run it in an executor."""
     try:
         with zipfile.ZipFile(io.BytesIO(data)) as archive:
-            manifest = json.loads(archive.read("manifest.json"))["manifest"]
+            manifest = json.loads(_read_entry(archive, "manifest.json", MAX_MANIFEST, "manifest"))["manifest"]
             if set(manifest) - {"application", "dfu_version"}:
                 raise InvalidPackage("it updates more than the application")
             application = manifest["application"]
-            image = archive.read(application["bin_file"])
-            init_packet = archive.read(application["dat_file"])
+            image = _read_entry(archive, application["bin_file"], MAX_IMAGE, "image")
+            init_packet = _read_entry(archive, application["dat_file"], CHUNK, "init packet")
             name = str(application["bin_file"])
     except InvalidPackage:
         raise
     except (zipfile.BadZipFile, KeyError, TypeError, ValueError) as err:
         raise InvalidPackage(f"it isn't an InfiniTime DFU zip ({err})") from err
-    if not image or len(image) > MAX_IMAGE:
-        raise InvalidPackage(f"the image is {len(image)} bytes (up to {MAX_IMAGE})")
-    if len(init_packet) < 14 or len(init_packet) > CHUNK:
+    if not image:
+        raise InvalidPackage("the image is empty")
+    if len(init_packet) < 14:
         raise InvalidPackage(f"the init packet is {len(init_packet)} bytes")
     softdevices = int.from_bytes(init_packet[8:10], "little")
     end = 10 + 2 * softdevices

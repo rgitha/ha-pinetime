@@ -320,3 +320,63 @@ async def test_no_unsubscribe_once_the_link_is_down():
     watch.is_connected = False
     await transfer._unsubscribe()
     assert watch.dfu.unsubscribed == 0
+
+
+def _zip(entries: dict[str, bytes]) -> bytes:
+    import io
+    import json
+    import zipfile
+
+    manifest = {"manifest": {"application": {"bin_file": "app.bin", "dat_file": "app.dat"}}}
+    entries = {"manifest.json": json.dumps(manifest).encode(), **entries}
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED) as archive:
+        for name, data in entries.items():
+            archive.writestr(name, data)
+    return buf.getvalue()
+
+
+@pytest.mark.parametrize(
+    ("entries", "reason"),
+    [
+        ({"manifest.json": b" " * (dfu.MAX_MANIFEST + 1)}, "the manifest is 16385 bytes"),
+        ({"app.bin": bytes(dfu.MAX_IMAGE + 1), "app.dat": bytes(14)}, "the image is 475137 bytes"),
+        ({"app.bin": IMAGE, "app.dat": bytes(dfu.CHUNK + 1)}, "the init packet is 21 bytes"),
+    ],
+)
+def test_entries_too_large_are_refused_before_unpacking(entries, reason, monkeypatch):
+    import zipfile
+
+    read = zipfile.ZipFile.read
+    unpacked: list[str] = []
+
+    def tracked(self, name, pwd=None):
+        unpacked.append(name)
+        return read(self, name, pwd)
+
+    monkeypatch.setattr(zipfile.ZipFile, "read", tracked)
+    data = _zip(entries)
+    with pytest.raises(dfu.InvalidPackage, match=reason):
+        dfu.parse_package(data)
+    too_large = {"manifest": "manifest.json", "image": "app.bin", "init": "app.dat"}[reason.split()[1]]
+    assert too_large not in unpacked
+
+
+def test_empty_image_is_refused():
+    with pytest.raises(dfu.InvalidPackage, match="the image is empty"):
+        dfu.parse_package(_zip({"app.bin": b"", "app.dat": bytes(14)}))
+
+
+def test_entry_lying_about_its_size_fails():
+    """zipfile unpacks no more than an entry says it holds, so a smaller
+    declared size fails the entry's CRC instead of filling memory."""
+    import struct
+
+    data = bytearray(_zip({"app.bin": IMAGE, "app.dat": bytes(14)}))
+    # app.bin's uncompressed size in the central directory, set to 100 bytes
+    at = data.index(b"PK\x01\x02")
+    while data[at + 46 : at + 53] != b"app.bin":
+        at = data.index(b"PK\x01\x02", at + 4)
+    struct.pack_into("<I", data, at + 24, 100)
+    with pytest.raises(dfu.InvalidPackage, match="isn't an InfiniTime DFU zip.*CRC"):
+        dfu.parse_package(bytes(data))
