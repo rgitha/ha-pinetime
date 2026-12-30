@@ -149,10 +149,14 @@ While a phone is connected the watch doesn't advertise, so Home Assistant can't 
 
 ## Installation
 
-### HACS
+### Marketplace or HACS (recommended)
 
-Add this repository as a custom repository (type Integration) in HACS, install PineTime,
-then restart Home Assistant.
+[![Open in Marketplace](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=rgitha&repository=ha-pinetime&category=integration)
+
+Click the button, or search for **PineTime**:
+- **Home Assistant 2026.11 or later:** in **Settings → Marketplace**. Install it,
+  and setup starts straight away.
+- **Earlier versions:** in **HACS**. Download it and restart Home Assistant.
 
 ### Manual
 
@@ -298,7 +302,7 @@ logger:
 ## Removal
 
 Delete the device under Settings, Devices & services, PineTime, then remove the integration
-in HACS or delete the `custom_components/pinetime` folder.
+in the Marketplace or HACS, or delete the `custom_components/pinetime` folder.
 
 ## Disclaimer
 
