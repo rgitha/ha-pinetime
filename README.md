@@ -239,58 +239,33 @@ it off again when the new firmware starts.
 - **From a release**: Configure > Watch firmware > Get updates from picks what the Firmware entity
   offers: **InfiniTime HA** (the latest release of rgitha/InfiniTime, shown like "InfiniTime HA
   (1.16.2 based on InfiniTime 1.16.1+)") or **Stock InfiniTime** (the latest release of
-  InfiniTimeOrg/InfiniTime, without HA Control). A release needs a `pinetime-mcuboot-app-dfu-*.zip` file; drafts and
-  pre-releases are left out. Home Assistant looks for a new release every hour and when Watch firmware opens. While there is
-  no release, the entity reads Up to date. Switching between the two kinds is offered whatever the
-  version numbers; the same kind is offered only when newer. Changing it takes effect at once,
-  without reloading the integration. When a link finds that the watch runs the other kind (after
-  an install of either), Get updates from changes to match.
+  InfiniTimeOrg/InfiniTime, without HA Control). Changing it takes effect at once.
 - **From a file**: Configure > Watch firmware, then pick a `pinetime-mcuboot-app-dfu-*.zip` as the
   firmware file. The dialog shows the progress, any retry, and ends with the result or
-  the error. Closing the dialog cancels the install; the watch remains on its firmware, and the
+  the error. Closing the dialog cancels the install; the watch remains on its firmware, the
   next install waits about 10 s for the watch to clear the unfinished one.
 
-The Firmware entity shows the progress, and a notification follows when an install ends. The transfer holds the Bluetooth connection until it ends
-(several minutes through a proxy); taps and reads wait meanwhile. During the transfer Home
-Assistant asks for a 16.25 ms connection interval (13); if the proxy refuses, the transfer goes on
-at the interval it has. The debug log shows the request; a refusal by the proxy's Bluetooth chip
-shows only in the proxy's log.
+The Firmware entity shows the progress, and a HA notification follows when an install ends. The transfer holds the Bluetooth connection until it ends
+(several minutes through a proxy); taps and reads wait meanwhile. Firmware updates are much faster when InfiniTime HA is running on the watch.
 
-The image goes in pieces as large as the link allows: the smaller of the watch's and Home
-Assistant's MTU, minus 3 bytes. A watch whose firmware doesn't report that it takes larger pieces
-(stock InfiniTime and this fork before 1.16.0.4) gets 20-byte pieces, and so does a link at 23. The
-watch sends a receipt every 4 large pieces or every 8 small ones. The debug log shows both MTUs and the piece size chosen.
-
-A proxy can drop pieces when its queue for the watch is full, and the watch then never sends its
-receipt. The install then starts again from the beginning with a window smaller by a quarter of
-the first one (4, 3, 2 for large pieces; 8, 6, 4 for small ones), up to 3 tries. The install dialog and the log say which
-try it is. If the third try fails too, the install ends with an error and the watch remains on its
-current firmware. A receipt that arrives twice on the way is skipped. When a transfer ends, finished
-or not, Home Assistant ends its subscription to the watch's update replies.
+A proxy can drop chunks of the firmware when its queue is full (depends on number of connections and how busy it is), and the watch then does not acknowledge the receipt and the install stops. The Integration then starts the install again from the beginning with with a smaller chunk size, for up to 3 tries. The install dialog and the log say which
+try it is. If the third try fails too, the install ends with an error and the watch remains on its current firmware.
 
 Below 20% battery an install is refused unless the watch reports that it is on its charger
-(InfiniTime HA 1.16.0.6 and later; plain InfiniTime doesn't report it, so it needs 20%).
+(InfiniTime HA 1.16.0.6 and later; stock InfiniTime doesn't report charging status, so it needs 20%).
 
 When it ends the watch restarts
 into the new firmware. Then open Settings > Firmware on the watch and tap Validate: until then the
 watch goes back to the old firmware at its next restart. A failed transfer leaves the current
 firmware as it is.
 
-The watch reports its version as major.minor.patch from InfiniTime's `CMakeLists.txt`, so a
-release of the same kind is offered only when that version is newer than the installed one: each
-release of InfiniTime HA bumps the version in `CMakeLists.txt` (for example 1.16.2), and its
-release notes name the InfiniTime version it is based on ("Based on InfiniTime 1.16.1+"). Resources (fonts and
-images in the watch's file system) aren't sent.
-
 ## Known limitations
 
 - No encryption yet: any nearby device that connects can change what the watch shows. Home
   Assistant acts only on commands from its own link.
-- Heart rate can't be started from Home Assistant.
-- The weather goes in one write of 53 bytes, which needs a link MTU above 23 (a Bluetooth proxy
-  normally agrees 256).
-- Pages keep entity IDs: if an entity's ID changes, its button shows unavailable until the page is
-  edited again.
+- Heart rate measurement can't be started from Home Assistant, only from the watch.
+- If the ID of an entity which is linked to a button changes, the button shows unavailable until it is
+  edited again to point to the correct entity.
 
 ## Troubleshooting
 
@@ -299,7 +274,7 @@ images in the watch's file system) aren't sent.
   Plain InfiniTime is found by its name, which needs active scanning on the adapter or proxy.
 - **"Firmware updates are turned off on the watch"**: turn on Settings > Over-the-air on the watch.
 - **An install fails with writes timed out on every try**: the Bluetooth proxy dropped pieces.
-  Restart the proxy and install again. A proxy that has been up for a long time can get into this
+  Restart the proxy and install again. A proxy that has been up for a long time or has many connections can get into this
   state.
 - **"The watch's battery is at …%"**: put the watch on its charger, or charge it to 20% or more.
 - **The watch went back to its old firmware**: the new firmware wasn't validated. After an install,
@@ -310,13 +285,7 @@ images in the watch's file system) aren't sent.
   and pick the entity again.
 
 For a report, add the diagnostics download (the device page's menu, Download diagnostics; the
-Bluetooth address is left out) and a debug log:
-
-```yaml
-logger:
-  logs:
-    custom_components.pinetime: debug
-```
+Bluetooth address is left out) and a debug log.
 
 ## Removal
 
