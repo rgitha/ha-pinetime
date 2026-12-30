@@ -242,13 +242,13 @@ it off again when the new firmware starts.
   InfiniTimeOrg/InfiniTime, without HA Control). Changing it takes effect at once.
 - **From a file**: Configure > Watch firmware, then pick a `pinetime-mcuboot-app-dfu-*.zip` as the
   firmware file. The dialog shows the progress, any retry, and ends with the result or
-  the error. Closing the dialog cancels the install; the watch remains on its firmware, the
+  the error. Closing the dialog cancels the install; the watch remains on its firmware, and the
   next install waits about 10 s for the watch to clear the unfinished one.
 
-The Firmware entity shows the progress, and a HA notification follows when an install ends. The transfer holds the Bluetooth connection until it ends
+The Firmware entity shows the progress, and an HA notification follows when an install ends. The transfer holds the Bluetooth connection until it ends
 (several minutes through a proxy); taps and reads wait meanwhile. Firmware updates are much faster when InfiniTime HA is running on the watch.
 
-A proxy can drop chunks of the firmware when its queue is full (depends on number of connections and how busy it is), and the watch then does not acknowledge the receipt and the install stops. The Integration then starts the install again from the beginning with with a smaller chunk size, for up to 3 tries. The install dialog and the log say which
+A proxy can drop chunks of the firmware when its queue is full (depends on number of connections and how busy it is), and the watch then does not acknowledge the receipt and the install stops. The integration then starts the install again from the beginning with a smaller chunk size, for up to 3 tries. The install dialog and the log say which
 try it is. If the third try fails too, the install ends with an error and the watch remains on its current firmware.
 
 Below 20% battery an install is refused unless the watch reports that it is on its charger
