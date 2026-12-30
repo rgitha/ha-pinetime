@@ -1,4 +1,4 @@
-# PineTime
+# PineTime for Home Assistant
 
 <p>
   <img src="docs/images/watch.jpg" alt="A page of buttons in HA Control on the watch" width="320">
