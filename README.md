@@ -1,5 +1,10 @@
 # PineTime
 
+<p>
+  <img src="docs/images/watch.jpg" alt="A page of buttons in HA Control on the watch" width="320">
+  <img src="docs/images/watch-popup.jpg" alt="The long press popup for a light on the watch" width="320">
+</p>
+
 Two-way control of Home Assistant from a PineTime watch running InfiniTime HA, InfiniTime with
 the HA Control app. Pages of buttons on the watch show live entity states, and a press on a button
 calls the matching Home Assistant service. Home Assistant also reads the watch's battery, heart rate
@@ -60,6 +65,10 @@ With InfiniTime HA, also:
   otherwise they update with each read. From InfiniTime HA 1.16.0.8 the watch also asks Home
   Assistant to connect when one of them or the battery level changes. Firmware before InfiniTime HA
   1.16.0.6 doesn't report them, so they read unknown.
+
+<p>
+  <img src="docs/images/sensors.png" alt="The watch's button and sensors in Home Assistant" width="360">
+</p>
 
 Each new connection reads the watch's clock and sets it only when it is more than 10 s off, and
 sets the watch's time zone when it differs from Home Assistant's.
@@ -179,6 +188,12 @@ and the same entry reloads with the matching entities. Nothing needs adding agai
 The watch's Configure opens a menu; each entry is one dialog, which saves and returns to the
 menu (close Configure with the X when done):
 
+<p>
+  <img src="docs/images/configure.png" alt="The Configure menu" width="32%">
+  <img src="docs/images/buttons.png" alt="The list of button pages" width="32%">
+  <img src="docs/images/buttons-page.png" alt="Editing a page of buttons" width="32%">
+</p>
+
 - **Buttons** (shown when the watch runs InfiniTime HA): pages of up to 4 entities, each page
   with a name (up to 18 letters), shown as buttons in the order picked. Drag pages to change their
   order; the watch opens on the first. With no pages, HA Control on the watch shows "No buttons
@@ -216,6 +231,10 @@ Home Assistant installs firmware over the watch's own firmware-update service, t
 Gadgetbridge uses. Turn on Settings > Over-the-air on the watch first: since InfiniTime 1.16 it is
 off until turned on, for Gadgetbridge too. Enabled keeps it on across restarts; Till reboot turns
 it off again when the new firmware starts.
+
+<p>
+  <img src="docs/images/firmware.png" alt="The Watch firmware dialog" width="400">
+</p>
 
 - **From a release**: Configure > Watch firmware > Get updates from picks what the Firmware entity
   offers: **InfiniTime HA** (the latest release of rgitha/InfiniTime, shown like "InfiniTime HA
