@@ -16,7 +16,7 @@ ESPHome Bluetooth proxy.
 Needs Home Assistant 2026.9 or later. The buttons need InfiniTime HA
 ([rgitha/InfiniTime](https://github.com/rgitha/InfiniTime)). A watch running plain InfiniTime is
 set up in a basic mode (readings, clock, notifications, weather and firmware updates), and
-InfiniTime HA can be installed on it from Home Assistant.
+InfiniTime HA can be installed on it from Home Assistant in just a few clicks through OTA.
 
 ## Supported watches
 
